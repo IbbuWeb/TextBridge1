@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextBridge</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      background: #ffffff;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      max-width: 600px;
+      height: 250px;
+      font-size: 16px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>TextBridge</h2>
+
+  <textarea id="textInput" placeholder="Type something..."></textarea>
+
+  <script type="module">
+    import { initializeApp } 
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+
+    import { getDatabase, ref, set, onValue } 
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUq6hxZ3PmXF76xm6t_WVQsn5uhOD-z48",
+      authDomain: "textbridge-2697f.firebaseapp.com",
+      databaseURL: "https://textbridge-2697f-default-rtdb.firebaseio.com",
+      projectId: "textbridge-2697f",
+      storageBucket: "textbridge-2697f.firebasestorage.app",
+      messagingSenderId: "260570991041",
+      appId: "1:260570991041:web:afc8fbd02efe84ec208740"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const textInput = document.getElementById("textInput");
+    const textRef = ref(db, "sharedText");
+
+    // Send updates when typing
+    textInput.addEventListener("input", () => {
+      set(textRef, textInput.value);
+    });
+
+    // Listen for real-time updates
+    onValue(textRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data !== null && data !== textInput.value) {
+        textInput.value = data;
+      }
+    });
+
+    // Register service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+
+</body>
+</html>
